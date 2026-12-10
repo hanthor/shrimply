@@ -32,6 +32,29 @@ class TestSafetensorsJsonPair(TestCase):
         assert pair.stem_path == Path("models/voice")
         assert pair.legacy_pth == Path("models/voice.pth")
 
+    def test_dotted_pth_name_keeps_its_version_part(self) -> None:
+        pair = safetensors_json_pair(Path("models/voice.v2.pth"))
+        assert pair.safetensors == Path("models/voice.v2.safetensors")
+        assert pair.json == Path("models/voice.v2.json")
+        assert pair.stem_path == Path("models/voice.v2")
+        assert pair.legacy_pth == Path("models/voice.v2.pth")
+
+    def test_dotted_extensionless_name_keeps_its_version_part(self) -> None:
+        pair = safetensors_json_pair(Path("models/voice.v2"))
+        assert pair.safetensors == Path("models/voice.v2.safetensors")
+        assert pair.json == Path("models/voice.v2.json")
+        assert pair.legacy_pth == Path("models/voice.v2.pth")
+
+    def test_dotted_names_do_not_collide(self) -> None:
+        assert (
+            safetensors_json_pair(Path("models/voice.v2")).safetensors
+            != safetensors_json_pair(Path("models/voice.v3")).safetensors
+        )
+
+    def test_dotted_safetensors_path_is_idempotent(self) -> None:
+        pair = safetensors_json_pair(Path("models/voice.v2.safetensors"))
+        assert pair == safetensors_json_pair(Path("models/voice.v2"))
+
     def test_exists_follows_the_safetensors_file_only(self) -> None:
         import tempfile
 
