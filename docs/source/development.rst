@@ -65,6 +65,35 @@ server, and Manim worker each have their own ``pyproject.toml`` and committed
 ``uv.lock``. Use their Makefile targets or ``uv run --project`` from the
 repository root; do not install their dependencies globally.
 
+Python unit tests
+-----------------
+
+``make test`` runs only the Rust tests. The two Python suites run in CI and
+are not part of any Makefile target. Both are plain ``unittest`` and need no
+GPU. Run them inside a virtual environment, not the system Python.
+
+Local compute server (CI installs CPU-only PyTorch):
+
+.. code-block:: console
+
+   $ python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+   $ python -m pip install msgspec pydantic fastapi safetensors numpy tqdm
+   $ cd server
+   $ PYTHONPATH=src python -m unittest discover -s tests -t . -v
+
+Manim parser worker:
+
+.. code-block:: console
+
+   $ python -m pip install msgpack
+   $ cd crates/manim/manim-parser/python
+   $ python -m unittest discover -s tests -v
+
+The package lists mirror the install steps of
+``.github/workflows/test-server.yml`` and
+``.github/workflows/test-manim-python.yml``; keep them in step when those
+change.
+
 Server scripts
 --------------
 
